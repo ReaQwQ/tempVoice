@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Guild {
+  id                 String   @id
+  generatorChannelId String?
+  panelChannelId     String?
+  panelMessageId     String?
+  categoryId         String?
+  viewableRoleId     String?
+  defaultName        String   @default("{{user}}'s ボイスチャット")
+  defaultLimit       Int      @default(0)
+  defaultBitrate     Int      @default(64000)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model TempChannel {
+  id            String   @id
+  guildId       String
+  ownerId       String
+  textChannelId String?
+  createdAt     DateTime @default(now())
+}
+
+model UserDefault {
+  id        String   @id @default(cuid())
+  userId    String
+  guildId   String
+  name      String?
+  userLimit Int?
+  bitrate   Int?
+  isLocked  Boolean  @default(false)
+  isHidden  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, guildId])
+}
